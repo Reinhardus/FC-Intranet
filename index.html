@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC Victoria Bammental – Internes Vereinsportal</title>
+    <style>
+        /* Design-Variablen in den Vereinsfarben */
+        :root {
+            --fc-black: #111827;
+            --fc-black-light: #1f2937;
+            --fc-blue: #0047AB;
+            --fc-blue-hover: #003580;
+            --bg-light: #f3f4f6;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --status-ok-bg: #dcfce7;
+            --status-ok-text: #166534;
+            --status-off-bg: #f3f4f6;
+            --status-off-text: #4b5563;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Basis-Reset & Typografie */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--fc-black) 0%, #1e293b 65%, var(--fc-blue) 100%);
+            color: #ffffff;
+            padding: 1.75rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1150px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Vereinswappen-Platzhalter als SVG */
+        .logo-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .header-titles h1 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header-titles p {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin-top: 0.15rem;
+        }
+
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            color: #f8fafc;
+        }
+
+        .user-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+        }
+
+        /* Hauptbereich */
+        main {
+            max-width: 1150px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            flex: 1;
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--fc-black);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background-color: var(--fc-blue);
+            border-radius: 2px;
+        }
+
+        /* 1. Navigations-Kacheln */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .nav-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--fc-blue);
+            border-radius: var(--radius);
+            padding: 1.35rem;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-top-color: var(--fc-black);
+        }
+
+        .nav-card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background-color: #eff6ff;
+            color: var(--fc-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--fc-black);
+        }
+
+        .nav-card p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Layout für die unteren zwei Spalten */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.75rem;
+        }
+
+        @media (max-width: 860px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        /* 2. Techniksteuerung */
+        .control-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background-color: #f9fafb;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .control-item.is-active {
+            background-color: #f0f7ff;
+            border-color: #bfdbfe;
+        }
+
+        .control-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .control-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--fc-black);
+        }
+
+        .control-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .control-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .status-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .status-label.on {
+            background-color: #dbeafe;
+            color: var(--fc-blue);
+        }
+
+        .status-label.off {
+            background-color: var(--status-off-bg);
+            color: var(--status-off-text);
+        }
+
+        .status-label.ok {
+            background-color: var(--status-ok-bg);
+            color: var(--status-ok-text);
+            padding: 0.3rem 0.8rem;
+        }
+
+        /* Toggle-Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.25s;
+            border-radius: 999px;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--fc-blue);
+        }
+
+        input:checked + .slider::before {
+            transform: translateX(22px);
+        }
+
+        input:focus-visible + .slider {
+            outline: 2px solid var(--fc-black);
+            outline-offset: 2px;
+        }
+
+        .hint-box {
+            margin-top: 1.15rem;
+            padding: 0.75rem 0.9rem;
+            background-color: #f8fafc;
+            border-left: 3px solid var(--fc-black);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* 3. Wichtige Vereinsdokumente */
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .doc-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.95rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            text-decoration: none;
+            color: inherit;
+            background-color: var(--surface);
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .doc-item:hover {
+            border-color: var(--fc-blue);
+            background-color: #f8fafc;
+            transform: translateX(2px);
+        }
+
+        .doc-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .doc-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background-color: #f1f5f9;
+            color: var(--fc-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .doc-title {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--fc-black);
+        }
+
+        .doc-type {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .doc-action {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--fc-blue);
+            white-space: nowrap;
+        }
+
+        /* Toast-Benachrichtigung statt alert() */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background-color: var(--fc-black);
+            color: #ffffff;
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            font-size: 0.875rem;
+            border-left: 4px solid var(--fc-blue);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1000;
+            max-width: 340px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--fc-black);
+            color: #9ca3af;
+            text-align: center;
+            padding: 1.25rem;
+            font-size: 0.82rem;
+            margin-top: auto;
+        }
+
+        footer span {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Header -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="logo-badge" aria-hidden="true">FCB</div>
+                <div class="header-titles">
+                    <h1>FC Victoria Bammental – Internes Vereinsportal</h1>
+                    <p>Westernacher Sportpark</p>
+                </div>
+            </div>
+            <div class="user-pill">
+                <span class="user-dot"></span>
+                Intranet · Demo-Ansicht
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. Navigations-Kacheln -->
+        <h2 class="section-title">Bereiche &amp; Übersicht</h2>
+        <section class="nav-grid" aria-label="Hauptnavigation">
+            <a href="#verein" class="nav-card" onclick="showNotice('Bereich „Verein & Vorstand“ (Ansprechpartner & Organisation) ist in dieser Demo ein Platzhalter.'); return false;">
+                <div class="nav-card-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3>Verein &amp; Vorstand</h3>
+                <p>Ansprechpartner, Organisation</p>
+            </a>
+
+            <a href="#termine" class="nav-card" onclick="showNotice('Bereich „Termine & Belegung“ (Spiele, Training, Räume) ist in dieser Demo ein Platzhalter.'); return false;">
+                <div class="nav-card-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <h3>Termine &amp; Belegung</h3>
+                <p>Spiele, Training, Räume</p>
+            </a>
+
+            <a href="#dokumente" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <h3>Dokumente</h3>
+                <p>Formulare, Konzepte, Protokolle</p>
+            </a>
+
+            <a href="#technik" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+                </div>
+                <h3>Gebäudetechnik</h3>
+                <p>Shelly, Memos, Königshaus, X-Sense</p>
+            </a>
+        </section>
+
+        <!-- Untere Sektionen -->
+        <div class="content-grid">
+            <!-- 3. Techniksteuerung -->
+            <section id="technik" class="panel">
+                <h2 class="section-title">Techniksteuerung (Aktoren &amp; Sensorik)</h2>
+
+                <div class="control-list">
+                    <!-- Aktor 1: Beleuchtung Sportheim (Shelly) -->
+                    <div class="control-item is-active" id="card-sportheim">
+                        <div class="control-info">
+                            <span class="control-name">Beleuchtung Sportheim</span>
+                            <span class="control-meta">System: Shelly · Aktor</span>
+                        </div>
+                        <div class="control-actions">
+                            <span class="status-label on" id="status-sportheim">Ein</span>
+                            <label class="switch" aria-label="Beleuchtung Sportheim umschalten">
+                                <input type="checkbox" id="toggle-sportheim" checked onchange="toggleDevice('sportheim', 'Beleuchtung Sportheim')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Aktor 2: Flutlicht & Außenanlage (Memos / Königshaus) -->
+                    <div class="control-item" id="card-flutlicht">
+                        <div class="control-info">
+                            <span class="control-name">Weitere Aktoren / Flutlicht &amp; Außenanlage</span>
+                            <span class="control-meta">System: Memos / Königshaus · Aktor</span>
+                        </div>
+                        <div class="control-actions">
+                            <span class="status-label off" id="status-flutlicht">Aus</span>
+                            <label class="switch" aria-label="Flutlicht und Außenanlage umschalten">
+                                <input type="checkbox" id="toggle-flutlicht" onchange="toggleDevice('flutlicht', 'Flutlicht & Außenanlage')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sensor: Rauchmelder (X-Sense) -->
+                    <div class="control-item">
+                        <div class="control-info">
+                            <span class="control-name">Rauchmelder</span>
+                            <span class="control-meta">System: X-Sense · Sicherheits-Sensorik</span>
+                        </div>
+                        <div class="control-actions">
+                            <span class="status-label ok">Status OK</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hint-box">
+                    Schaltflächen und Statusanzeigen abhängig von Berechtigungen und Geräteintegration.
+                </div>
+            </section>
+
+            <!-- 4. Wichtige Vereinsdokumente -->
+            <section id="dokumente" class="panel">
+                <h2 class="section-title">Wichtige Vereinsdokumente</h2>
+
+                <div class="doc-list">
+                    <a href="#download-satzung" class="doc-item" onclick="showNotice('Download-Platzhalter: „Satzung und Ordnungen.pdf“'); return false;">
+                        <div class="doc-left">
+                            <div class="doc-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div>
+                                <div class="doc-title">Satzung und Ordnungen</div>
+                                <div class="doc-type">PDF · Aktuelle Vereinsfassung</div>
+                            </div>
+                        </div>
+                        <span class="doc-action">Download</span>
+                    </a>
+
+                    <a href="#download-jugendkonzept" class="doc-item" onclick="showNotice('Download-Platzhalter: „Jugendkonzept.pdf“'); return false;">
+                        <div class="doc-left">
+                            <div class="doc-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div>
+                                <div class="doc-title">Jugendkonzept</div>
+                                <div class="doc-type">PDF · Ausbildungsleitfaden</div>
+                            </div>
+                        </div>
+                        <span class="doc-action">Download</span>
+                    </a>
+
+                    <a href="#download-formulare" class="doc-item" onclick="showNotice('Download-Platzhalter: „Formulare und Vorlagen.zip“'); return false;">
+                        <div class="doc-left">
+                            <div class="doc-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            </div>
+                            <div>
+                                <div class="doc-title">Formulare und Vorlagen</div>
+                                <div class="doc-type">Anträge, Spesen &amp; Checklisten</div>
+                            </div>
+                        </div>
+                        <span class="doc-action">Öffnen</span>
+                    </a>
+
+                    <a href="#download-notfall" class="doc-item" onclick="showNotice('Download-Platzhalter: „Ansprechpartner und Notfallinformationen.pdf“'); return false;">
+                        <div class="doc-left">
+                            <div class="doc-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            </div>
+                            <div>
+                                <div class="doc-title">Ansprechpartner und Notfallinformationen</div>
+                                <div class="doc-type">PDF · Kontakte &amp; Notrufnummern</div>
+                            </div>
+                        </div>
+                        <span class="doc-action">Download</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <span>FC Victoria Bammental</span> · Internes Vereinsportal · Westernacher Sportpark
+    </footer>
+
+    <!-- Toast-Container für Statusmeldungen -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        let toastTimeout = null;
+
+        /**
+         * Zeigt eine dezente Statusmeldung unten rechts an (ersetzt alert()).
+         */
+        function showNotice(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * Schaltet den Dummy-Status der Technik-Aktoren visuell um.
+         */
+        function toggleDevice(id, label) {
+            const checkbox = document.getElementById('toggle-' + id);
+            const statusBadge = document.getElementById('status-' + id);
+            const card = document.getElementById('card-' + id);
+
+            if (checkbox.checked) {
+                statusBadge.textContent = 'Ein';
+                statusBadge.classList.remove('off');
+                statusBadge.classList.add('on');
+                card.classList.add('is-active');
+                showNotice(label + ' wurde eingeschaltet (Demo-Modus).');
+            } else {
+                statusBadge.textContent = 'Aus';
+                statusBadge.classList.remove('on');
+                statusBadge.classList.add('off');
+                card.classList.remove('is-active');
+                showNotice(label + ' wurde ausgeschaltet (Demo-Modus).');
+            }
+        }
+    </script>
+</body>
+</html>
