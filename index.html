@@ -135,12 +135,28 @@
     }
     .header-left { display: flex; align-items: center; gap: 12px; }
     .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .user-pill {
-      padding: 6px 12px;
+
+    .session-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px 4px 14px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 0.85rem;
+    }
+    .session-sep { color: var(--muted); }
+    .session-logout {
+      background: transparent;
+      color: #fca5a5;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .session-logout:hover {
+      background: rgba(220, 38, 38, 0.18);
     }
 
     /* Layout */
@@ -167,8 +183,22 @@
       border-radius: 14px;
       padding: 18px;
     }
-    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
-    .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+    .card-link {
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .card-link:hover {
+      border-color: var(--blue-bright);
+      background: rgba(24, 34, 53, 0.75);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
 
     .section-head {
       display: flex;
@@ -196,7 +226,7 @@
     .badge-ok { background: rgba(22, 163, 74, 0.2); color: #86efac; }
     .badge-off { background: rgba(156, 163, 175, 0.18); color: #d1d5db; }
 
-    .doc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .doc-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
     .doc-list li {
       padding: 10px 12px;
       border-radius: 10px;
@@ -259,23 +289,33 @@
         </div>
       </div>
       <div class="header-right">
-        <span id="userBadge" class="user-pill">–</span>
-        <button id="openScheduleBtn" type="button" class="btn-ghost">Termine &amp; Räume</button>
         <button id="openUsersBtn" type="button" class="btn-primary hidden">Nutzerverwaltung</button>
-        <button id="logoutBtn" type="button" class="btn-ghost">Abmelden</button>
+        <div id="sessionBar" class="session-bar hidden">
+          <span id="sessionUserText">–</span>
+          <span class="session-sep">–</span>
+          <button id="logoutBtn" type="button" class="session-logout">Abmelden</button>
+        </div>
       </div>
     </header>
 
     <!-- STARTSEITE (DASHBOARD) -->
     <main id="dashboardView">
+      <!-- Erste Kachel direkt unter der Kopfzeile -->
+      <button id="openScheduleCard" type="button" class="card card-link">
+        <div>
+          <h2>Termine, Spiele &amp; Raumbelegungen</h2>
+          <p class="muted">Gemeinsamer Google Kalender: Spiele, Trainings, Vereinsdaten und Platz-/Raumbelegungen.</p>
+        </div>
+        <span class="badge badge-off" style="padding:7px 12px; font-size:0.85rem;">Öffnen →</span>
+      </button>
+
       <div class="grid-2">
         <section class="card">
-          <h2>Verein &amp; Vorstand</h2>
+          <h2>Vorstand</h2>
           <p class="muted">Ansprechpartner, Organisation und Gremien.</p>
           <ul class="doc-list">
             <li>Vorstand &amp; Verwaltung</li>
             <li>Trainerstab &amp; Mannschaften</li>
-            <li>Termine, Spiele &amp; Raumbelegung</li>
           </ul>
         </section>
 
@@ -293,12 +333,12 @@
 
       <section class="card">
         <h2>Gebäudetechnik &amp; Aktoren</h2>
-        <p class="muted">Shelly, Memos, Königshaus und X-Sense Rauchmelder.</p>
+        <p class="muted" style="margin-bottom:12px;">Shelly, Memos, Königshaus und X-Sense Rauchmelder.</p>
 
         <div class="actor-row">
           <div>
             <strong>Beleuchtung Sportheim</strong>
-            <div class="muted" style="margin:0;">Shelly · Status: <span id="status-light">Aus</span></div>
+            <div class="muted">Shelly · Status: <span id="status-light">Aus</span></div>
           </div>
           <button type="button" class="btn-ghost" data-toggle="status-light">Umschalten</button>
         </div>
@@ -306,7 +346,7 @@
         <div class="actor-row">
           <div>
             <strong>Weitere Aktoren</strong>
-            <div class="muted" style="margin:0;">Memos / Königshaus · Status: <span id="status-actors">Aus</span></div>
+            <div class="muted">Memos / Königshaus · Status: <span id="status-actors">Aus</span></div>
           </div>
           <button type="button" class="btn-ghost" data-toggle="status-actors">Umschalten</button>
         </div>
@@ -314,7 +354,7 @@
         <div class="actor-row">
           <div>
             <strong>Rauchmelder</strong>
-            <div class="muted" style="margin:0;">X-Sense · Status: <span class="badge badge-ok">OK</span></div>
+            <div class="muted">X-Sense · Status: <span class="badge badge-ok">OK</span></div>
           </div>
           <span class="badge badge-ok">Überwacht</span>
         </div>
@@ -326,12 +366,11 @@
       <div class="section-head">
         <div>
           <h2 style="margin:0;">Termine, Spiele &amp; Raumbelegungen</h2>
-          <p class="muted" style="margin:4px 0 0;">Live aus dem gemeinsamen Google Kalender des Vereins.</p>
+          <p class="muted" style="margin-top:4px;">Live aus dem gemeinsamen Google Kalender des Vereins.</p>
         </div>
         <button id="backFromScheduleBtn" type="button" class="btn-ghost">← Zurück zur Übersicht</button>
       </div>
 
-      <!-- Formular (nur für Admin, Vorstand, Trainer) -->
       <section id="eventFormCard" class="card hidden">
         <h2 id="eventFormTitle">Neuen Termin / Belegung eintragen</h2>
         <div id="eventConflictMsg" class="error-msg hidden" style="background:rgba(217,119,6,0.18);border-color:rgba(217,119,6,0.5);color:#fde68a;"></div>
@@ -382,7 +421,6 @@
         </form>
       </section>
 
-      <!-- Filter & Liste -->
       <section class="card">
         <div class="section-head" style="margin-bottom:12px;">
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
@@ -424,12 +462,11 @@
       <div class="section-head">
         <div>
           <h2 style="margin:0;">Nutzerverwaltung</h2>
-          <p class="muted" style="margin:4px 0 0;">Zugänge anlegen, bearbeiten, Passwörter neu vergeben oder Konten löschen.</p>
+          <p class="muted" style="margin-top:4px;">Zugänge anlegen, bearbeiten, Passwörter neu vergeben oder Konten löschen.</p>
         </div>
         <button id="backToDashboardBtn" type="button" class="btn-ghost">← Zurück zur Übersicht</button>
       </div>
 
-      <!-- Formular: Anlegen / Bearbeiten -->
       <section class="card">
         <h2 id="userFormTitle">Neuen Nutzer anlegen</h2>
         <form id="userForm">
@@ -471,7 +508,6 @@
         </form>
       </section>
 
-      <!-- Liste aller Nutzer -->
       <section class="card">
         <div class="section-head" style="margin-bottom:10px;">
           <h2 style="margin:0;">Hinterlegte Nutzer</h2>
@@ -509,12 +545,12 @@
     const dashboardView = document.getElementById("dashboardView");
     const scheduleView = document.getElementById("scheduleView");
     const usersView = document.getElementById("usersView");
-    const openScheduleBtn = document.getElementById("openScheduleBtn");
+    const openScheduleCard = document.getElementById("openScheduleCard");
     const openUsersBtn = document.getElementById("openUsersBtn");
-    const userBadge = document.getElementById("userBadge");
+    const sessionBar = document.getElementById("sessionBar");
+    const sessionUserText = document.getElementById("sessionUserText");
     const toastEl = document.getElementById("toast");
 
-    // Nutzerverwaltung Elemente
     const usersTableBody = document.getElementById("usersTableBody");
     const userForm = document.getElementById("userForm");
     const userFormTitle = document.getElementById("userFormTitle");
@@ -527,7 +563,6 @@
     const uActive = document.getElementById("uActive");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
 
-    // Termine & Räume Elemente
     const eventFormCard = document.getElementById("eventFormCard");
     const eventForm = document.getElementById("eventForm");
     const eventFormTitle = document.getElementById("eventFormTitle");
@@ -754,7 +789,7 @@
             <td><span class="badge badge-off">${escapeHtml(ev.typ || "Verein")}</span></td>
             <td>
               <strong>${escapeHtml(ev.titel)}</strong>
-              ${ev.notiz ? `<div class="muted" style="margin:2px 0 0;">${escapeHtml(ev.notiz)}</div>` : ""}
+              ${ev.notiz ? `<div class="muted" style="margin-top:2px;">${escapeHtml(ev.notiz)}</div>` : ""}
             </td>
             <td>${escapeHtml(ev.ort || "–")}</td>
             <td>${actionsHtml}</td>
@@ -859,7 +894,7 @@
       loadUsers();
     });
 
-    openScheduleBtn.addEventListener("click", () => {
+    openScheduleCard.addEventListener("click", () => {
       dashboardView.classList.add("hidden");
       usersView.classList.add("hidden");
       scheduleView.classList.remove("hidden");
@@ -883,7 +918,9 @@
     function renderSession(user) {
       currentSessionUser = user;
       const roleLabel = formatRole(user.rolle);
-      userBadge.textContent = `${user.name || user.email} · ${roleLabel}`;
+      sessionUserText.textContent = `${user.name || user.email} – ${roleLabel}`;
+      sessionBar.classList.remove("hidden");
+
       const canManageUsers = ["admin", "vorstand"].includes(String(user.rolle || "").toLowerCase());
       openUsersBtn.classList.toggle("hidden", !canManageUsers);
 
@@ -920,6 +957,9 @@
     document.getElementById("logoutBtn").addEventListener("click", () => {
       sessionStorage.removeItem(SESSION_KEY);
       currentSessionUser = null;
+      sessionBar.classList.add("hidden");
+      sessionUserText.textContent = "–";
+      openUsersBtn.classList.add("hidden");
       appView.classList.add("hidden");
       loginView.classList.remove("hidden");
       document.getElementById("passwordInput").value = "";
