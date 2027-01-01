@@ -15,7 +15,6 @@
       --blue: #0047ab;
       --blue-bright: #1d6fe8;
       --ok: #16a34a;
-      --warn: #d97706;
       --danger: #dc2626;
     }
 
@@ -27,7 +26,6 @@
       color: var(--text);
       min-height: 100vh;
     }
-
     .hidden { display: none !important; }
 
     /* Login */
@@ -55,10 +53,7 @@
       gap: 10px;
       margin-bottom: 22px;
     }
-    .wappen {
-      object-fit: contain;
-      display: block;
-    }
+    .wappen { object-fit: contain; display: block; }
     .wappen-login { width: 92px; height: 92px; }
     .wappen-header { width: 44px; height: 44px; }
     .brand-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
@@ -79,21 +74,27 @@
       cursor: pointer;
       border: 0;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .btn-primary {
-      width: 100%;
       background: var(--blue);
       color: #fff;
     }
     .btn-primary:hover { background: var(--blue-bright); }
+    .btn-full { width: 100%; }
     .btn-ghost {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
     }
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.4);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
     .error-msg {
       color: #fca5a5;
       background: rgba(220, 38, 38, 0.16);
@@ -142,15 +143,27 @@
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
     }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
     }
-    .card h2, .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
     .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
 
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
     .actor-row {
       display: flex;
       align-items: center;
@@ -180,8 +193,9 @@
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-weight: 600; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .toast {
       position: fixed;
@@ -217,7 +231,7 @@
         <label for="passwordInput">Passwort</label>
         <input id="passwordInput" type="password" required autocomplete="current-password" placeholder="••••••••" />
       </div>
-      <button type="submit" class="btn-primary">Anmelden</button>
+      <button type="submit" class="btn-primary btn-full">Anmelden</button>
     </form>
   </section>
 
@@ -232,12 +246,14 @@
         </div>
       </div>
       <div class="header-right">
-        <span id="userBadge" class="user-pill">Benutzer: – (Rolle: –)</span>
+        <span id="userBadge" class="user-pill">–</span>
+        <button id="openUsersBtn" type="button" class="btn-primary hidden">Nutzerverwaltung</button>
         <button id="logoutBtn" type="button" class="btn-ghost">Abmelden</button>
       </div>
     </header>
 
-    <main>
+    <!-- STARTSEITE (DASHBOARD) -->
+    <main id="dashboardView">
       <div class="grid-2">
         <section class="card">
           <h2>Verein &amp; Vorstand</h2>
@@ -289,10 +305,66 @@
           <span class="badge badge-ok">Überwacht</span>
         </div>
       </section>
+    </main>
 
-      <section id="adminSection" class="card hidden">
-        <h2>Nutzerverwaltung (aus Google Sheet)</h2>
-        <p class="muted">Übersicht der hinterlegten Rollen und Zugänge.</p>
+    <!-- UNTERSEITE: NUTZERVERWALTUNG -->
+    <main id="usersView" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2 style="margin:0;">Nutzerverwaltung</h2>
+          <p class="muted" style="margin:4px 0 0;">Zugänge anlegen, bearbeiten, Passwörter neu vergeben oder Konten löschen.</p>
+        </div>
+        <button id="backToDashboardBtn" type="button" class="btn-ghost">← Zurück zur Übersicht</button>
+      </div>
+
+      <!-- Formular: Anlegen / Bearbeiten -->
+      <section class="card">
+        <h2 id="userFormTitle">Neuen Nutzer anlegen</h2>
+        <form id="userForm">
+          <input type="hidden" id="editOriginalEmail" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="uName">Name</label>
+              <input id="uName" type="text" required placeholder="Vor- und Nachname" />
+            </div>
+            <div class="field">
+              <label for="uEmail">E-Mail</label>
+              <input id="uEmail" type="email" required placeholder="name@verein.de" />
+            </div>
+            <div class="field">
+              <label for="uPassword">Passwort <span id="pwHint" style="font-weight:400;"></span></label>
+              <input id="uPassword" type="password" placeholder="Passwort vergeben" />
+            </div>
+            <div class="field">
+              <label for="uRole">Rolle</label>
+              <select id="uRole">
+                <option value="Admin">Admin</option>
+                <option value="Vorstand">Vorstand</option>
+                <option value="Trainer">Trainer</option>
+                <option value="Mitglied">Mitglied</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="uActive">Status</label>
+              <select id="uActive">
+                <option value="ja">Aktiv (ja)</option>
+                <option value="nein">Gesperrt (nein)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+            <button type="submit" class="btn-primary" id="saveUserBtn">Nutzer speichern</button>
+            <button type="button" class="btn-ghost hidden" id="cancelEditBtn">Abbrechen</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Liste aller Nutzer -->
+      <section class="card">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2 style="margin:0;">Hinterlegte Nutzer</h2>
+          <button type="button" class="btn-ghost btn-sm" id="refreshUsersBtn">Aktualisieren</button>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -300,10 +372,13 @@
                 <th>Name</th>
                 <th>E-Mail</th>
                 <th>Rolle</th>
-                <th>Aktiv</th>
+                <th>Status</th>
+                <th>Aktionen</th>
               </tr>
             </thead>
-            <tbody id="usersTableBody"></tbody>
+            <tbody id="usersTableBody">
+              <tr><td colspan="5" class="muted">Lade Nutzer...</td></tr>
+            </tbody>
           </table>
         </div>
       </section>
@@ -315,28 +390,48 @@
   <script>
     // Hier deine Cloudflare-Worker-URL eintragen:
     const API_ENDPOINT = "https://fc-bammental-api.reinhardundsabine.workers.dev/";
-
     const SESSION_KEY = "fcb_session_v1";
 
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
-    const loginForm = document.getElementById("loginForm");
-    const loginError = document.getElementById("loginError");
+    const dashboardView = document.getElementById("dashboardView");
+    const usersView = document.getElementById("usersView");
+    const openUsersBtn = document.getElementById("openUsersBtn");
     const userBadge = document.getElementById("userBadge");
-    const adminSection = document.getElementById("adminSection");
     const usersTableBody = document.getElementById("usersTableBody");
     const toastEl = document.getElementById("toast");
+
+    const userForm = document.getElementById("userForm");
+    const userFormTitle = document.getElementById("userFormTitle");
+    const editOriginalEmail = document.getElementById("editOriginalEmail");
+    const uName = document.getElementById("uName");
+    const uEmail = document.getElementById("uEmail");
+    const uPassword = document.getElementById("uPassword");
+    const pwHint = document.getElementById("pwHint");
+    const uRole = document.getElementById("uRole");
+    const uActive = document.getElementById("uActive");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+    let currentUsers = [];
 
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.remove("hidden");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.add("hidden"), 2600);
+      showToast._t = setTimeout(() => toastEl.classList.add("hidden"), 2800);
     }
 
     function formatRole(role) {
       const clean = String(role || "Mitglied").trim();
       return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function callApi(payload) {
@@ -348,48 +443,141 @@
       return res.json();
     }
 
-    async function loadUsersIfAllowed(role) {
-      const normalized = String(role || "").toLowerCase();
-      if (!["admin", "vorstand"].includes(normalized)) {
-        adminSection.classList.add("hidden");
-        return;
-      }
-      adminSection.classList.remove("hidden");
+    function resetUserForm() {
+      editOriginalEmail.value = "";
+      userForm.reset();
+      userFormTitle.textContent = "Neuen Nutzer anlegen";
+      pwHint.textContent = "(Pflichtfeld)";
+      uPassword.required = true;
+      cancelEditBtn.classList.add("hidden");
+    }
+
+    function startEditUser(email) {
+      const u = currentUsers.find(x => String(x.email).toLowerCase() === String(email).toLowerCase());
+      if (!u) return;
+      editOriginalEmail.value = u.email;
+      uName.value = u.name || "";
+      uEmail.value = u.email || "";
+      uPassword.value = "";
+      uPassword.required = false;
+      pwHint.textContent = "(leer lassen = unverändert)";
+      uRole.value = formatRole(u.rolle);
+      uActive.value = String(u.aktiv || "ja").toLowerCase() === "ja" ? "ja" : "nein";
+      userFormTitle.textContent = `Nutzer bearbeiten: ${u.name || u.email}`;
+      cancelEditBtn.classList.remove("hidden");
+      userForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function loadUsers() {
+      usersTableBody.innerHTML = `<tr><td colspan="5" class="muted">Lade Nutzer...</td></tr>`;
       try {
         const data = await callApi({ action: "getUsers" });
-        if (data && data.success && Array.isArray(data.users)) {
-          usersTableBody.innerHTML = data.users.map(u => `
-            <tr>
-              <td>${escapeHtml(u.name || "")}</td>
-              <td>${escapeHtml(u.email || "")}</td>
-              <td>${escapeHtml(formatRole(u.rolle))}</td>
-              <td>${escapeHtml(u.aktiv || "")}</td>
-            </tr>
-          `).join("");
+        if (!data || !data.success || !Array.isArray(data.users)) {
+          usersTableBody.innerHTML = `<tr><td colspan="5">Keine Daten erhalten.</td></tr>`;
+          return;
         }
+        currentUsers = data.users;
+        if (currentUsers.length === 0) {
+          usersTableBody.innerHTML = `<tr><td colspan="5" class="muted">Noch keine Nutzer vorhanden.</td></tr>`;
+          return;
+        }
+        usersTableBody.innerHTML = currentUsers.map(u => {
+          const isActive = String(u.aktiv).toLowerCase() === "ja";
+          const safeEmail = escapeHtml(u.email);
+          return `
+            <tr>
+              <td>${escapeHtml(u.name)}</td>
+              <td>${safeEmail}</td>
+              <td>${escapeHtml(formatRole(u.rolle))}</td>
+              <td><span class="badge ${isActive ? "badge-ok" : "badge-off"}">${isActive ? "Aktiv" : "Gesperrt"}</span></td>
+              <td class="actions">
+                <button type="button" class="btn-ghost btn-sm" data-edit="${safeEmail}">Bearbeiten / Passwort</button>
+                <button type="button" class="btn-danger btn-sm" data-delete="${safeEmail}">Löschen</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
       } catch (_) {
-        usersTableBody.innerHTML = `<tr><td colspan="4">Nutzerliste aktuell nicht abrufbar.</td></tr>`;
+        usersTableBody.innerHTML = `<tr><td colspan="5">Nutzerliste aktuell nicht abrufbar.</td></tr>`;
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    // Aktionen in der Nutzertabelle (Bearbeiten / Löschen)
+    usersTableBody.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      const delBtn = e.target.closest("[data-delete]");
+      if (editBtn) {
+        startEditUser(editBtn.dataset.edit);
+        return;
+      }
+      if (delBtn) {
+        const email = delBtn.dataset.delete;
+        if (!confirm(`Nutzer "${email}" wirklich unwiderruflich löschen?`)) return;
+        try {
+          const res = await callApi({ action: "deleteUser", email });
+          showToast(res.message || (res.success ? "Gelöscht." : "Fehler beim Löschen."));
+          if (res.success) loadUsers();
+        } catch (_) {
+          showToast("Verbindungsfehler beim Löschen.");
+        }
+      }
+    });
+
+    // Nutzer speichern (Neu oder Bearbeiten)
+    userForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const isEdit = Boolean(editOriginalEmail.value);
+      const payload = {
+        action: isEdit ? "updateUser" : "addUser",
+        originalEmail: editOriginalEmail.value,
+        name: uName.value.trim(),
+        email: uEmail.value.trim(),
+        passwort: uPassword.value,
+        rolle: uRole.value,
+        aktiv: uActive.value
+      };
+      try {
+        const res = await callApi(payload);
+        showToast(res.message || (res.success ? "Gespeichert." : "Fehler beim Speichern."));
+        if (res.success) {
+          resetUserForm();
+          loadUsers();
+        }
+      } catch (_) {
+        showToast("Verbindungsfehler beim Speichern.");
+      }
+    });
+
+    cancelEditBtn.addEventListener("click", resetUserForm);
+    document.getElementById("refreshUsersBtn").addEventListener("click", loadUsers);
+
+    // Navigation zwischen Dashboard und Nutzerverwaltung
+    openUsersBtn.addEventListener("click", () => {
+      dashboardView.classList.add("hidden");
+      usersView.classList.remove("hidden");
+      resetUserForm();
+      loadUsers();
+    });
+    document.getElementById("backToDashboardBtn").addEventListener("click", () => {
+      usersView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+    });
 
     function renderSession(user) {
       const roleLabel = formatRole(user.rolle);
       userBadge.textContent = `${user.name || user.email} · ${roleLabel}`;
+      const canManageUsers = ["admin", "vorstand"].includes(String(user.rolle || "").toLowerCase());
+      openUsersBtn.classList.toggle("hidden", !canManageUsers);
+
       loginView.classList.add("hidden");
       appView.classList.remove("hidden");
-      loadUsersIfAllowed(user.rolle);
+      dashboardView.classList.remove("hidden");
+      usersView.classList.add("hidden");
     }
 
-    loginForm.addEventListener("submit", async (e) => {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const loginError = document.getElementById("loginError");
       loginError.classList.add("hidden");
 
       const email = document.getElementById("emailInput").value.trim();
@@ -404,7 +592,7 @@
         }
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
         renderSession(data.user);
-      } catch (err) {
+      } catch (_) {
         loginError.textContent = "Verbindung zum Server fehlgeschlagen.";
         loginError.classList.remove("hidden");
       }
@@ -426,7 +614,6 @@
       });
     });
 
-    // Session beim Neuladen wiederherstellen
     const saved = sessionStorage.getItem(SESSION_KEY);
     if (saved) {
       try {
