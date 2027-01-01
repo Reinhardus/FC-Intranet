@@ -1,4 +1,4 @@
-<!DOCTYPE html>  
+<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
@@ -53,23 +53,23 @@
       gap: 10px;
       margin-bottom: 22px;
     }
-   .wappen {
-  display: block;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-.wappen-login {
-  width: 92px;
-  height: 92px;
-  max-width: 92px;
-  max-height: 92px;
-}
-.wappen-header {
-  width: 44px;
-  height: 44px;
-  max-width: 44px;
-  max-height: 44px;
-}
+    .wappen {
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .wappen-login {
+      width: 92px;
+      height: 92px;
+      max-width: 92px;
+      max-height: 92px;
+    }
+    .wappen-header {
+      width: 44px;
+      height: 44px;
+      max-width: 44px;
+      max-height: 44px;
+    }
     .brand-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
     .brand-sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
@@ -130,8 +130,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 20px;
-      background: rgba(17, 24, 39, 0.95);
-      backdrop-filter: blur(8px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
     .header-left { display: flex; align-items: center; gap: 12px; }
@@ -230,7 +229,7 @@
   <section id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card">
       <div class="brand-center">
-        <img src="./Wappen.jpeg" alt="Wappen FC Victoria Bammental 1910 e.V." class="wappen wappen-login" />
+        <img src="./Wappen.jpeg" alt="Wappen FC Victoria Bammental 1910 e.V." class="wappen wappen-login" width="92" height="92" />
         <h1 class="brand-title">FC Victoria Bammental 1910 e.V.</h1>
         <p class="brand-sub">Internes Vereinsportal</p>
       </div>
@@ -253,7 +252,7 @@
   <div id="appView" class="hidden">
     <header>
       <div class="header-left">
-        <img src="./Wappen.jpeg" alt="Wappen FC Victoria Bammental 1910 e.V." class="wappen wappen-header" />
+        <img src="./Wappen.jpeg" alt="Wappen FC Victoria Bammental 1910 e.V." class="wappen wappen-header" width="44" height="44" />
         <div>
           <div style="font-weight:700; font-size:1rem;">FC Victoria Bammental 1910 e.V.</div>
           <div style="color:var(--muted); font-size:0.82rem;">Internes Vereinsportal</div>
@@ -261,6 +260,7 @@
       </div>
       <div class="header-right">
         <span id="userBadge" class="user-pill">–</span>
+        <button id="openScheduleBtn" type="button" class="btn-ghost">Termine &amp; Räume</button>
         <button id="openUsersBtn" type="button" class="btn-primary hidden">Nutzerverwaltung</button>
         <button id="logoutBtn" type="button" class="btn-ghost">Abmelden</button>
       </div>
@@ -317,6 +317,104 @@
             <div class="muted" style="margin:0;">X-Sense · Status: <span class="badge badge-ok">OK</span></div>
           </div>
           <span class="badge badge-ok">Überwacht</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- UNTERSEITE: TERMINE, SPIELE & RAUMBELEGUNGEN -->
+    <main id="scheduleView" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2 style="margin:0;">Termine, Spiele &amp; Raumbelegungen</h2>
+          <p class="muted" style="margin:4px 0 0;">Live aus dem gemeinsamen Google Kalender des Vereins.</p>
+        </div>
+        <button id="backFromScheduleBtn" type="button" class="btn-ghost">← Zurück zur Übersicht</button>
+      </div>
+
+      <!-- Formular (nur für Admin, Vorstand, Trainer) -->
+      <section id="eventFormCard" class="card hidden">
+        <h2 id="eventFormTitle">Neuen Termin / Belegung eintragen</h2>
+        <div id="eventConflictMsg" class="error-msg hidden" style="background:rgba(217,119,6,0.18);border-color:rgba(217,119,6,0.5);color:#fde68a;"></div>
+        <form id="eventForm">
+          <input type="hidden" id="editEventId" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="evTyp">Kategorie</label>
+              <select id="evTyp">
+                <option value="Spiel">Spiel</option>
+                <option value="Training">Training</option>
+                <option value="Raumbelegung">Raumbelegung</option>
+                <option value="Verein">Verein</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evTitel">Titel</label>
+              <input id="evTitel" type="text" required placeholder="z. B. 1. Mannschaft vs. ... oder Vereinszimmer" />
+            </div>
+            <div class="field">
+              <label for="evOrt">Platz / Raum</label>
+              <input id="evOrt" type="text" list="ortVorschlaege" placeholder="Hauptplatz, Kunstrasen, Sportheim..." />
+              <datalist id="ortVorschlaege">
+                <option value="Hauptplatz"></option>
+                <option value="Kunstrasen"></option>
+                <option value="Sportheim"></option>
+                <option value="Vereinszimmer"></option>
+                <option value="Kabinen"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="evStart">Beginn</label>
+              <input id="evStart" type="datetime-local" required />
+            </div>
+            <div class="field">
+              <label for="evEnde">Ende</label>
+              <input id="evEnde" type="datetime-local" required />
+            </div>
+            <div class="field">
+              <label for="evNotiz">Notiz</label>
+              <input id="evNotiz" type="text" placeholder="Optional" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+            <button type="submit" class="btn-primary">Termin speichern</button>
+            <button type="button" class="btn-ghost hidden" id="cancelEventEditBtn">Abbrechen</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filter & Liste -->
+      <section class="card">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <select id="filterTyp" style="width:auto; min-width:170px;">
+              <option value="alle">Alle Kategorien</option>
+              <option value="Spiel">Spiele</option>
+              <option value="Training">Training</option>
+              <option value="Raumbelegung">Raumbelegungen</option>
+              <option value="Verein">Verein</option>
+            </select>
+            <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+              <input id="filterUpcomingOnly" type="checkbox" checked style="width:auto;" />
+              Nur ab heute
+            </label>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="refreshEventsBtn">Kalender neu laden</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Zeitraum</th>
+                <th>Kategorie</th>
+                <th>Titel</th>
+                <th>Ort / Raum</th>
+                <th>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <tr><td colspan="5" class="muted">Noch nicht geladen.</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </main>
@@ -402,19 +500,22 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Hier deine Cloudflare-Worker-URL eintragen:
+    // >>> HIER DEINE CLOUDFLARE-WORKER-URL EINTRAGEN <<<
     const API_ENDPOINT = "https://fc-bammental-api.reinhardundsabine.workers.dev/";
     const SESSION_KEY = "fcb_session_v1";
 
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
     const dashboardView = document.getElementById("dashboardView");
+    const scheduleView = document.getElementById("scheduleView");
     const usersView = document.getElementById("usersView");
+    const openScheduleBtn = document.getElementById("openScheduleBtn");
     const openUsersBtn = document.getElementById("openUsersBtn");
     const userBadge = document.getElementById("userBadge");
-    const usersTableBody = document.getElementById("usersTableBody");
     const toastEl = document.getElementById("toast");
 
+    // Nutzerverwaltung Elemente
+    const usersTableBody = document.getElementById("usersTableBody");
     const userForm = document.getElementById("userForm");
     const userFormTitle = document.getElementById("userFormTitle");
     const editOriginalEmail = document.getElementById("editOriginalEmail");
@@ -426,7 +527,20 @@
     const uActive = document.getElementById("uActive");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
 
+    // Termine & Räume Elemente
+    const eventFormCard = document.getElementById("eventFormCard");
+    const eventForm = document.getElementById("eventForm");
+    const eventFormTitle = document.getElementById("eventFormTitle");
+    const eventConflictMsg = document.getElementById("eventConflictMsg");
+    const editEventId = document.getElementById("editEventId");
+    const cancelEventEditBtn = document.getElementById("cancelEventEditBtn");
+    const eventsTableBody = document.getElementById("eventsTableBody");
+    const filterTyp = document.getElementById("filterTyp");
+    const filterUpcomingOnly = document.getElementById("filterUpcomingOnly");
+
     let currentUsers = [];
+    let currentEvents = [];
+    let currentSessionUser = null;
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -438,6 +552,10 @@
     function formatRole(role) {
       const clean = String(role || "Mitglied").trim();
       return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
+
+    function canEditSchedule(role) {
+      return ["admin", "vorstand", "trainer"].includes(String(role || "").toLowerCase());
     }
 
     function escapeHtml(str) {
@@ -457,6 +575,7 @@
       return res.json();
     }
 
+    // ---------- NUTZERVERWALTUNG ----------
     function resetUserForm() {
       editOriginalEmail.value = "";
       userForm.reset();
@@ -516,7 +635,6 @@
       }
     }
 
-    // Aktionen in der Nutzertabelle (Bearbeiten / Löschen)
     usersTableBody.addEventListener("click", async (e) => {
       const editBtn = e.target.closest("[data-edit]");
       const delBtn = e.target.closest("[data-delete]");
@@ -537,7 +655,6 @@
       }
     });
 
-    // Nutzer speichern (Neu oder Bearbeiten)
     userForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const isEdit = Boolean(editOriginalEmail.value);
@@ -565,19 +682,206 @@
     cancelEditBtn.addEventListener("click", resetUserForm);
     document.getElementById("refreshUsersBtn").addEventListener("click", loadUsers);
 
-    // Navigation zwischen Dashboard und Nutzerverwaltung
+    // ---------- TERMINE, SPIELE & RAUMBELEGUNGEN ----------
+    function toLocalInputValue(isoStr) {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatRange(startIso, endIso, allDay) {
+      const s = new Date(startIso);
+      const e = new Date(endIso);
+      if (isNaN(s.getTime())) return startIso || "";
+      const dateOpt = { day: "2-digit", month: "2-digit", year: "numeric" };
+      const timeOpt = { hour: "2-digit", minute: "2-digit" };
+      if (allDay) return s.toLocaleDateString("de-DE", dateOpt) + " (ganztägig)";
+      const sameDay = s.toDateString() === e.toDateString();
+      return sameDay
+        ? `${s.toLocaleDateString("de-DE", dateOpt)} · ${s.toLocaleTimeString("de-DE", timeOpt)}–${e.toLocaleTimeString("de-DE", timeOpt)}`
+        : `${s.toLocaleDateString("de-DE", dateOpt)} ${s.toLocaleTimeString("de-DE", timeOpt)} – ${e.toLocaleDateString("de-DE", dateOpt)} ${e.toLocaleTimeString("de-DE", timeOpt)}`;
+    }
+
+    function findConflicts(startVal, endVal, ortVal, ignoreId) {
+      const ort = String(ortVal || "").trim().toLowerCase();
+      const s = new Date(startVal).getTime();
+      const e = new Date(endVal).getTime();
+      if (!ort || isNaN(s) || isNaN(e)) return [];
+      return currentEvents.filter(ev => {
+        if (ignoreId && ev.id === ignoreId) return false;
+        if (String(ev.ort || "").trim().toLowerCase() !== ort) return false;
+        const es = new Date(ev.start).getTime();
+        const ee = new Date(ev.ende).getTime();
+        return s < ee && e > es;
+      });
+    }
+
+    function resetEventForm() {
+      editEventId.value = "";
+      eventForm.reset();
+      eventFormTitle.textContent = "Neuen Termin / Belegung eintragen";
+      cancelEventEditBtn.classList.add("hidden");
+      eventConflictMsg.classList.add("hidden");
+    }
+
+    function renderEventsTable() {
+      const allowEdit = canEditSchedule(currentSessionUser?.rolle);
+      const selectedType = filterTyp.value;
+      const nowCutoff = Date.now() - 2 * 3600 * 1000;
+
+      const filtered = currentEvents
+        .filter(ev => selectedType === "alle" || ev.typ === selectedType)
+        .filter(ev => !filterUpcomingOnly.checked || new Date(ev.ende).getTime() >= nowCutoff)
+        .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+      if (!filtered.length) {
+        eventsTableBody.innerHTML = `<tr><td colspan="5" class="muted">Keine passenden Termine gefunden.</td></tr>`;
+        return;
+      }
+
+      eventsTableBody.innerHTML = filtered.map(ev => {
+        const actionsHtml = allowEdit
+          ? `<div class="actions">
+               <button type="button" class="btn-ghost btn-sm" data-ev-edit="${escapeHtml(ev.id)}">Bearbeiten</button>
+               <button type="button" class="btn-danger btn-sm" data-ev-del="${escapeHtml(ev.id)}">Löschen</button>
+             </div>`
+          : `<span class="muted">Nur Ansicht</span>`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(formatRange(ev.start, ev.ende, ev.ganztaegig))}</td>
+            <td><span class="badge badge-off">${escapeHtml(ev.typ || "Verein")}</span></td>
+            <td>
+              <strong>${escapeHtml(ev.titel)}</strong>
+              ${ev.notiz ? `<div class="muted" style="margin:2px 0 0;">${escapeHtml(ev.notiz)}</div>` : ""}
+            </td>
+            <td>${escapeHtml(ev.ort || "–")}</td>
+            <td>${actionsHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadEvents() {
+      eventsTableBody.innerHTML = `<tr><td colspan="5" class="muted">Lade Kalender...</td></tr>`;
+      try {
+        const from = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
+        const to = new Date(Date.now() + 180 * 24 * 3600 * 1000).toISOString();
+        const data = await callApi({ action: "getEvents", from, to });
+        if (!data || !data.success || !Array.isArray(data.events)) {
+          eventsTableBody.innerHTML = `<tr><td colspan="5">${escapeHtml(data?.message || "Kalender nicht erreichbar.")}</td></tr>`;
+          return;
+        }
+        currentEvents = data.events;
+        renderEventsTable();
+      } catch (_) {
+        eventsTableBody.innerHTML = `<tr><td colspan="5">Kalender aktuell nicht abrufbar.</td></tr>`;
+      }
+    }
+
+    document.getElementById("refreshEventsBtn").addEventListener("click", loadEvents);
+    filterTyp.addEventListener("change", renderEventsTable);
+    filterUpcomingOnly.addEventListener("change", renderEventsTable);
+    cancelEventEditBtn.addEventListener("click", resetEventForm);
+
+    ["evStart", "evEnde", "evOrt"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        const conflicts = findConflicts(
+          document.getElementById("evStart").value,
+          document.getElementById("evEnde").value,
+          document.getElementById("evOrt").value,
+          editEventId.value
+        );
+        if (conflicts.length) {
+          eventConflictMsg.textContent = `Hinweis: Überschneidung mit „${conflicts[0].titel}“ am selben Ort.`;
+          eventConflictMsg.classList.remove("hidden");
+        } else {
+          eventConflictMsg.classList.add("hidden");
+        }
+      });
+    });
+
+    eventsTableBody.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-ev-edit]");
+      const delBtn = e.target.closest("[data-ev-del]");
+      if (editBtn) {
+        const ev = currentEvents.find(x => x.id === editBtn.dataset.evEdit);
+        if (!ev) return;
+        editEventId.value = ev.id;
+        document.getElementById("evTyp").value = ev.typ || "Verein";
+        document.getElementById("evTitel").value = ev.titel || "";
+        document.getElementById("evOrt").value = ev.ort || "";
+        document.getElementById("evStart").value = toLocalInputValue(ev.start);
+        document.getElementById("evEnde").value = toLocalInputValue(ev.ende);
+        document.getElementById("evNotiz").value = ev.notiz || "";
+        eventFormTitle.textContent = "Termin bearbeiten";
+        cancelEventEditBtn.classList.remove("hidden");
+        eventConflictMsg.classList.add("hidden");
+        eventForm.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (delBtn) {
+        if (!confirm("Termin wirklich aus dem Google Kalender löschen?")) return;
+        const res = await callApi({ action: "deleteEvent", id: delBtn.dataset.evDel });
+        showToast(res.message || (res.success ? "Gelöscht." : "Fehler."));
+        if (res.success) loadEvents();
+      }
+    });
+
+    eventForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = editEventId.value;
+      const payload = {
+        action: id ? "updateEvent" : "addEvent",
+        id,
+        typ: document.getElementById("evTyp").value,
+        titel: document.getElementById("evTitel").value.trim(),
+        ort: document.getElementById("evOrt").value.trim(),
+        start: new Date(document.getElementById("evStart").value).toISOString(),
+        ende: new Date(document.getElementById("evEnde").value).toISOString(),
+        notiz: document.getElementById("evNotiz").value.trim()
+      };
+      const res = await callApi(payload);
+      showToast(res.message || (res.success ? "Gespeichert." : "Fehler."));
+      if (res.success) {
+        resetEventForm();
+        loadEvents();
+      }
+    });
+
+    // ---------- NAVIGATION & SESSION ----------
     openUsersBtn.addEventListener("click", () => {
       dashboardView.classList.add("hidden");
+      scheduleView.classList.add("hidden");
       usersView.classList.remove("hidden");
       resetUserForm();
       loadUsers();
     });
+
+    openScheduleBtn.addEventListener("click", () => {
+      dashboardView.classList.add("hidden");
+      usersView.classList.add("hidden");
+      scheduleView.classList.remove("hidden");
+      eventFormCard.classList.toggle("hidden", !canEditSchedule(currentSessionUser?.rolle));
+      resetEventForm();
+      loadEvents();
+    });
+
     document.getElementById("backToDashboardBtn").addEventListener("click", () => {
+      usersView.classList.add("hidden");
+      scheduleView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+    });
+
+    document.getElementById("backFromScheduleBtn").addEventListener("click", () => {
+      scheduleView.classList.add("hidden");
       usersView.classList.add("hidden");
       dashboardView.classList.remove("hidden");
     });
 
     function renderSession(user) {
+      currentSessionUser = user;
       const roleLabel = formatRole(user.rolle);
       userBadge.textContent = `${user.name || user.email} · ${roleLabel}`;
       const canManageUsers = ["admin", "vorstand"].includes(String(user.rolle || "").toLowerCase());
@@ -586,6 +890,7 @@
       loginView.classList.add("hidden");
       appView.classList.remove("hidden");
       dashboardView.classList.remove("hidden");
+      scheduleView.classList.add("hidden");
       usersView.classList.add("hidden");
     }
 
@@ -614,6 +919,7 @@
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
       sessionStorage.removeItem(SESSION_KEY);
+      currentSessionUser = null;
       appView.classList.add("hidden");
       loginView.classList.remove("hidden");
       document.getElementById("passwordInput").value = "";
