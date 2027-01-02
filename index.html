@@ -1007,7 +1007,7 @@
       }
     });
 
-    eventForm.addEventListener("submit", async (e) => {
+eventForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = editEventId.value;
       const payload = {
@@ -1018,7 +1018,10 @@
         ort: document.getElementById("evOrt").value.trim(),
         start: new Date(document.getElementById("evStart").value).toISOString(),
         ende: new Date(document.getElementById("evEnde").value).toISOString(),
-        notiz: document.getElementById("evNotiz").value.trim()
+        notiz: document.getElementById("evNotiz").value.trim(),
+        erstellt_von: currentSessionUser
+          ? `${currentSessionUser.name || currentSessionUser.email} (${formatRole(currentSessionUser.rolle)})`
+          : ""
       };
       const res = await callApi(payload);
       showToast(res.message || (res.success ? "Gespeichert." : "Fehler."));
